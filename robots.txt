@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+# AI search engines may read and cite the site
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: Claude-SearchBot
+Allow: /
+User-agent: PerplexityBot
+Allow: /
