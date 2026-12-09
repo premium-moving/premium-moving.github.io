@@ -1381,3 +1381,6 @@ body{background-image:url("../assets/img/blueprint-grid.png");background-size:24
 @media (max-width:980px){body{background-size:180px 180px}}
 /* parallax photos get their own GPU layer: moved by the compositor, not re-rasterised every scroll frame */
 .js-motion .ph img{will-change:transform;backface-visibility:hidden}
+
+/* PLAN v2: with JS the 3D model builds itself from empty; the flat drawing shows only if 3D fails */
+.intro-on .sheet__stage:not(.no-3d) .sheet__fallback,.no-intro .sheet__stage:not(.no-3d) .sheet__fallback{display:none}

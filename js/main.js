@@ -52,11 +52,11 @@ const TEAM = { 2: 'צוות של 2', 3: 'צוות של 3', 4: 'צוות של 3',
 const stage = $('#plan3d');
 let plan = null;
 const idle = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 700 }) : setTimeout(fn, 250));
-const fallback = () => { if (stage) { stage.removeAttribute('tabindex'); stage.removeAttribute('aria-roledescription'); stage.setAttribute('role', 'img'); } };
+const fallback = () => { if (stage) { stage.classList.add("no-3d"); stage.removeAttribute('tabindex'); stage.removeAttribute('aria-roledescription'); stage.setAttribute('role', 'img'); } };
 introOver.then(() => new Promise(idle)).then(() => import('./plan3d.js')).then(({ createPlan }) => {
   try { plan = createPlan(stage, 'assets/img/box-texture.webp'); } catch (e) { plan = null; }
   // without WebGL the plan is a still picture: nothing to focus or turn
-  if (!plan && stage) { stage.removeAttribute('tabindex'); stage.removeAttribute('aria-roledescription'); stage.setAttribute('role', 'img'); return; }
+  if (!plan && stage) { stage.classList.add('no-3d'); stage.removeAttribute('tabindex'); stage.removeAttribute('aria-roledescription'); stage.setAttribute('role', 'img'); return; }
   const picked = $('#hero-rooms input[name=size]:checked')?.value;
   // the plan is made after the intro, so it was never built yet: build the picked size now
   plan.setSize(picked || '4');
