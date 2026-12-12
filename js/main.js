@@ -503,12 +503,15 @@ new IntersectionObserver(([en]) => { const m = $('.foot__mark'); if (en.intersec
 
 /* ---------- dark sections open up from a rounded card to full width ---------- */
 const darks = reduce ? [] : $$('.how, .quote');
+let craneT = 0;   // set by the crane scene: where its dark sheet hands over to the quote (px from the top)
 function darkOpen() {
   const vh = innerHeight, out = [];
   for (const s of darks) {
     const top = s.getBoundingClientRect().top;
     if (top > vh || top < -vh) continue;
-    out.push([s, Math.min(1, Math.max(0, (top - vh * 0.12) / (vh * 0.7)))]);
+    // after the crane, the quote rises as the card the box opened, then goes full width as it reaches the top
+    const e = craneT && s.id === 'quote' ? top / craneT : (top - vh * 0.12) / (vh * 0.7);
+    out.push([s, Math.min(1, Math.max(0, e))]);
   }
   return () => { for (const [s, e] of out) { setVar(s, '--e', (Math.round(e * 40) / 40).toFixed(3)); s.classList.toggle('is-open', e === 0); } };
 }
@@ -740,3 +743,182 @@ function capStep(cap, p) {
     if (ST && made.length) { ST.refresh(); made.forEach(([t, set]) => set(t.progress)); }
   }).catch(() => {});
 })();
+
+/* ---------- shared driver for the drawn scroll scenes (r50): a soft scrub of how far you are through the scene's sticky run ---------- */
+function sceneLoop(host, draw, rate = 0.14) {
+  const stage = host.firstElementChild, t0 = performance.now();
+  let live = false, us = null, h = 1, D = 1;
+  const measure = () => { h = stage.offsetHeight; D = Math.max(1, host.offsetHeight - h); };
+  measure(); addEventListener('resize', measure);
+  new IntersectionObserver(([en]) => { live = en.isIntersecting; if (live) { measure(); us = null; } }, { rootMargin: '200px 0px' }).observe(host);
+  window.gsap.ticker.add(() => {
+    if (!live) return;
+    const u = -host.getBoundingClientRect().top / D;
+    us = us === null || Math.abs(u - us) > 0.8 ? u : us + (u - us) * rate;
+    draw(us, (performance.now() - t0) / 1000, h);
+  });
+}
+const sc = { clamp: v => Math.min(1, Math.max(0, v)), lerp: (a, b, t) => a + (b - a) * t,
+  o3: t => 1 - Math.pow(1 - t, 3), io2: t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2) };
+
+/* ---------- realistic scroll clips (r51): one sticky stage, one all-keyframe clip scrubbed by the scroll ---------- */
+function clipStage(host, name, extra = '') {
+  const small = matchMedia('(max-width: 760px)').matches;
+  host.innerHTML = `<div class="${name}__stage"><video class="scene__vid" muted playsinline preload="none" poster="assets/vid/${name}-first.webp"></video>${extra}</div>`;
+  host.classList.add(name + '--on');
+  const stage = host.firstElementChild, vid = $('video', host);
+  new IntersectionObserver((es, io) => {
+    if (!es[0].isIntersecting) return; io.disconnect();
+    vid.src = `assets/vid/${name}-hq6${small ? '-960' : ''}.mp4`; vid.preload = 'auto'; vid.load();
+  }, { rootMargin: '900px 0px' }).observe(host);
+  let want = 0;
+  const seek = () => {
+    if (vid.readyState < 1 || !vid.duration) return;
+    const t = Math.min(vid.duration - 0.05, want * vid.duration);
+    if (Math.abs(vid.currentTime - t) > 0.02) vid.currentTime = t;
+  };
+  vid.addEventListener('loadedmetadata', seek);
+  // where a point of the clip frame (fractions) lands on the stage, for object-fit:cover
+  const at = (fx, fy, ar, posx = 0.5) => {
+    const W = stage.offsetWidth, H = stage.offsetHeight, vw = Math.max(W, H * ar), vh = vw / ar;
+    return { x: (W - vw) * posx + fx * vw, y: (H - vh) / 2 + fy * vh, s: vw };
+  };
+  return { stage, vid, small, at, scrub: p => { want = p; seek(); } };
+}
+
+/* ---------- PACK (r51, realistic clip): hands put a framed picture in a box, close the flaps and tape it;
+   then the brand stamp is pressed onto the box front (a timed hit that lifts off again if you scroll back) ---------- */
+(() => {
+  const host = $('.pack'), G = window.gsap;
+  if (!host || reduce || !G) return;
+  const { clamp } = sc;
+  const c = clipStage(host, 'pack', '<div class="pack__ink"><b>פרימיום הובלות</b><small>PREMIUM MOVING</small></div>');
+  const ink = $('.pack__ink', host);
+  const POSX = 0.48, AR = 16 / 9;
+  c.vid.style.objectPosition = `${POSX * 100}% 50%`;
+  const place = () => {
+    const p = c.at(0.487, 0.6, AR, POSX);
+    ink.style.left = p.x + 'px'; ink.style.top = p.y + 'px'; ink.style.fontSize = (p.s * 0.026).toFixed(1) + 'px';
+  };
+  place(); addEventListener('resize', place);
+  G.set(ink, { xPercent: -50, yPercent: -50, rotation: -7 });
+  const hit = G.timeline({ paused: true })
+    .fromTo(ink, { opacity: 0, scale: 1.7 }, { opacity: 0.86, scale: 1, duration: 0.22, ease: 'power3.in' })
+    .fromTo(c.stage, { x: 0, y: 0 }, { keyframes: [{ y: 5, x: -2, duration: 0.05 }, { y: -2, x: 1, duration: 0.06 }, { y: 0, x: 0, duration: 0.08 }] });
+  let on = false;
+  sceneLoop(host, u => {
+    const uh = u * (host.offsetHeight - c.stage.offsetHeight) / c.stage.offsetHeight;
+    c.scrub(clamp((uh + 0.45) / 1.25));
+    if (!on && uh > 0.86) { on = true; hit.play(); }
+    else if (on && uh < 0.78) { on = false; hit.reverse(); }
+  });
+})();
+
+/* ---------- FLAPS (r51, realistic clip): seen from above, a hand peels the tape off a box, the flaps open,
+   the camera dives in, and the clip fades away onto the services ---------- */
+(() => {
+  const host = $('.flaps'), G = window.gsap;
+  if (!host || reduce || !G) return;
+  const { clamp, lerp } = sc;
+  const c = clipStage(host, 'flaps', '<div class="flaps__page"><div class="flaps__copy"><small></small><b></b></div></div>');
+  // r54: once the box is open and empty, a page springs up out of it as a card with the services title,
+  // overshoots, settles, then opens to the full screen and hands over to the real services section
+  const page = $('.flaps__page', c.stage), copy = $('.flaps__copy', c.stage), AR = 16 / 9;
+  const svc = host.nextElementSibling;
+  $('small', copy).textContent = ($('.eyebrow', svc)?.textContent || '').trim();
+  $('b', copy).textContent = ($('.h2', svc)?.textContent || '').trim();
+  const lit = getComputedStyle(svc || document.body).backgroundColor;
+  page.style.setProperty('--lit', lit && lit !== 'rgba(0, 0, 0, 0)' ? lit : getComputedStyle(document.body).backgroundColor);
+  const back = t => { const k = 2.2; return 1 + (k + 1) * Math.pow(t - 1, 3) + k * Math.pow(t - 1, 2); };   // overshoots, then settles
+  const io = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  sceneLoop(host, u => {
+    const W = c.stage.offsetWidth, H = c.stage.offsetHeight;
+    const uh = u * (host.offsetHeight - H) / H;
+    c.scrub(clamp((uh + 0.3) / 1.05));
+    const p = clamp((uh - 0.72) / 0.36), q = io(clamp((uh - 1.1) / 0.18));
+    if (p <= 0) { page.style.visibility = 'hidden'; c.stage.style.opacity = '1'; return; }
+    // the opening of the empty box in the last frame, in stage pixels
+    const a = c.at(0.30, 0.04, AR), b = c.at(0.68, 0.8, AR);
+    const w0 = Math.max(20, b.x - a.x), h0 = Math.max(20, b.y - a.y);
+    const e = back(p), r = clamp(p * 1.5);
+    const cardW = Math.min(W * 0.84, 980), cardH = Math.min(H * 0.62, cardW * 0.62);   // the card it settles as
+    const w = lerp(lerp(w0 * 0.8, cardW, e), W, q), h = lerp(lerp(h0 * 0.6, cardH, e), H, q);
+    const cx = lerp((a.x + b.x) / 2, W / 2, e), cy = lerp(lerp((a.y + b.y) / 2 + h0 * 0.1, H / 2, e), H / 2, q);
+    const k = Math.min(w / cardW, 1.12);                     // the title grows with the card, never stretched
+    page.style.visibility = 'visible';
+    page.style.transform = `translate(${(cx - W / 2).toFixed(1)}px,${(cy - H / 2).toFixed(1)}px) perspective(1000px) rotateX(${lerp(42, 0, r).toFixed(2)}deg) rotateZ(${(lerp(-5, 0, e) * (1 - q)).toFixed(2)}deg) scale(${(w / W).toFixed(4)},${(h / H).toFixed(4)})`;
+    copy.style.transform = `scale(${(W / w * k).toFixed(4)},${(H / h * k).toFixed(4)})`;
+    copy.style.opacity = (clamp((p - 0.35) / 0.3) * (1 - clamp(q * 1.6))).toFixed(3);
+    page.style.setProperty('--dark', (0.32 * (1 - r)).toFixed(3));
+    page.style.setProperty('--rad', (lerp(22, 0, q) / Math.max(0.2, w / W)).toFixed(1) + 'px');
+    c.stage.style.opacity = (1 - clamp((uh - 1.26) / 0.12)).toFixed(3);
+  });
+})();
+
+/* ---------- DOOR (r53, realistic clip): a key turns in the navy door of the new home, the door swings open onto
+   the arranged apartment, then the sunlight floods out of the doorway and becomes the page of the next section ---------- */
+(() => {
+  const host = $('.entry'), G = window.gsap;
+  if (!host || reduce || !G) return;
+  const { clamp, o3 } = sc;
+  const c = clipStage(host, 'entry', '<div class="entry__light"></div>');
+  const light = $('.entry__light', host);
+  if (c.small) c.vid.style.objectPosition = '60% 50%';      // phones: keep the key and the handle in frame
+  const paint = () => { const bg = getComputedStyle(host.nextElementSibling || document.body).backgroundColor;
+    light.style.setProperty('--lit', bg && bg !== 'rgba(0, 0, 0, 0)' ? bg : getComputedStyle(document.body).backgroundColor); };
+  paint();
+  sceneLoop(host, u => {
+    const uh = u * (host.offsetHeight - c.stage.offsetHeight) / c.stage.offsetHeight;
+    c.scrub(clamp((uh + 0.2) / 0.95));                       // the clip runs while the stage holds the screen
+    const f = clamp((uh - 0.72) / 0.36);                      // then the light pours out of the doorway
+    light.style.setProperty('--r', (o3(f) * 170).toFixed(2) + '%');
+    light.style.opacity = f > 0 ? '1' : '0';
+    c.stage.style.opacity = (1 - clamp((uh - 1.08) / 0.18)).toFixed(3);
+  });
+})();
+
+/* ---------- CRANE (r51, realistic clip): a truck crane lowers a box onto the sidewalk, scrubbed by the scroll;
+   once it is down, a dark page grows out of the box and becomes the quote section, which then scrolls up under it ---------- */
+(() => {
+  const host = $('.crane'), G = window.gsap;
+  if (!host || reduce || !G) return;
+  const { clamp, lerp, o3 } = sc;
+  const io3 = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const small = matchMedia('(max-width: 760px)').matches;
+  host.innerHTML = `<div class="crane__stage"><video class="scene__vid" muted playsinline preload="none" poster="assets/vid/crane-first.webp"></video><div class="crane__sheet"></div></div>`;
+  host.classList.add('crane--on');
+  const stage = $('.crane__stage', host), vid = $('video', host), sheet = $('.crane__sheet', host), quoteEl = host.nextElementSibling;
+  const load = () => { if (vid.getAttribute('src')) return; vid.src = small ? 'assets/vid/crane-hq6-960.mp4' : 'assets/vid/crane-hq6.mp4'; vid.preload = 'auto'; vid.load(); };
+  new IntersectionObserver((es, io) => { if (!es[0].isIntersecting) return; io.disconnect(); load(); }, { rootMargin: '900px 0px' }).observe(host);
+  const BOX = { x0: 0.234, x1: 0.453, y0: 0.664, y1: 0.944 };   // where the box rests in the clip's last frame
+  const AR = 1930 / 1080, POSX = small ? 0.34 : 0.5;              // on a phone the frame is cropped around the box
+  vid.style.objectPosition = `${POSX * 100}% 50%`;
+  const measure = () => { craneT = Math.max(1, 3 * stage.offsetHeight - host.offsetHeight); };
+  measure(); addEventListener('resize', measure);
+  let want = 0;
+  const seek = () => {
+    if (vid.readyState < 1 || !vid.duration) return;
+    const t = Math.min(vid.duration - 0.05, want * vid.duration);
+    if (Math.abs(vid.currentTime - t) > 0.02) vid.currentTime = t;
+  };
+  vid.addEventListener('loadedmetadata', seek);
+  sceneLoop(host, (u, time, h) => {
+    const uh = u * (host.offsetHeight - h) / h;            // progress in screen heights
+    // 1. the clip: the box comes down while the stage settles into place
+    want = clamp((uh + 0.35) / 0.85); seek();
+    // 2. once it is down, the page grows out of the box
+    const s = clamp((uh - 0.58) / 0.37);
+    if (s > 0) {
+      const W = stage.offsetWidth, vw = Math.max(W, h * AR), vh = vw / AR, ox = (W - vw) * POSX, oy = (h - vh) / 2;
+      const bl = ox + BOX.x0 * vw, br = ox + BOX.x1 * vw, bt = oy + BOX.y0 * vh, bb = oy + BOX.y1 * vh;
+      const ex = io3(s), ey = o3(s), side = innerWidth * 0.032;
+      const top = lerp(bt, craneT, ey), bot = lerp(h - bb, 0, ex), l = lerp(bl, side, ex), r = lerp(W - br, side, ex);
+      const rt = lerp(6, 44, ex), rb = lerp(6, 0, ex);
+      if (quoteEl) sheet.style.setProperty('--qt', (quoteEl.getBoundingClientRect().top - stage.getBoundingClientRect().top).toFixed(1) + 'px');
+      sheet.style.visibility = 'visible';
+      sheet.style.opacity = Math.min(1, s * 6).toFixed(2);
+      sheet.style.clipPath = `inset(${top.toFixed(1)}px ${r.toFixed(1)}px ${bot.toFixed(1)}px ${l.toFixed(1)}px round ${rt.toFixed(1)}px ${rt.toFixed(1)}px ${rb.toFixed(1)}px ${rb.toFixed(1)}px)`;
+    } else if (sheet.style.visibility !== 'hidden') sheet.style.visibility = 'hidden';
+  });
+})();
+window.ScrollTrigger?.refresh();

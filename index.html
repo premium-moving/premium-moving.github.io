@@ -8,9 +8,9 @@
 <meta name="claude:search" content="Hebrew landing page for Premium Moving (פרימיום הובלות), an Israeli moving company for apartments and offices in the center, Sharon and Gush Dan. Pick your apartment size to see a 3D model of the home with planned boxes, then fill a four-step quote form that prepares a WhatsApp message. Navy and champagne premium design with motion, available 7:00 to 22:00, crew of reservists and discharged soldiers.">
 <meta name="description" content="פרימיום הובלות: הובלת דירות ומשרדים במרכז, בשרון ובגוש דן. צוות כחול־לבן של מילואימניקים וחיילים משוחררים, אחריות מלאה ושקיפות. 7:00–22:00.">
 <meta name="theme-color" content="#0b1a33">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-fNHNIH0+1uC3TQ2D5/y667S+QgxClFHznp9PNLXr+BI=' 'sha256-ICnZvyB4LPuYWZh9ZnJ1eK2WTFnMyZuVIHNzLbwj/1I='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4a06TX4EsfkZbUo8IGnu/4ZJQH8QGdW499V8fgX5M04=' 'sha256-ICnZvyB4LPuYWZh9ZnJ1eK2WTFnMyZuVIHNzLbwj/1I='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script>(function(){var d=document.documentElement,r=document.referrer;try{if(matchMedia('(prefers-reduced-motion: reduce)').matches||(r&&new URL(r).origin===location.origin)){d.classList.add('no-intro');return}d.classList.add('intro-on');window.__ink=new Promise(function(ok){var t=setTimeout(ok,700);document.fonts.load('700 120px "Frank Ruhl Libre"','פרימיום').then(function(){clearTimeout(t);ok()},ok)}).then(function(){d.classList.add('ink-go')})}catch(e){d.classList.remove('intro-on');d.classList.add('no-intro')}})()</script>
+<script>(function(){var d=document.documentElement,r=document.referrer;try{if(matchMedia('(prefers-reduced-motion: reduce)').matches||(r&&new URL(r).origin===location.origin)){d.classList.add('no-intro');return}d.classList.add('intro-on');window.__ink=new Promise(function(ok){var t=setTimeout(ok,700);document.fonts.load('700 120px "Frank Ruhl Libre"','פרימיום').then(function(){clearTimeout(t);ok()},ok)})}catch(e){d.classList.remove('intro-on');d.classList.add('no-intro')}})()</script>
 <!-- share preview (WhatsApp / Facebook / X). Address: https://premium-moving.github.io/ (change here if a custom domain is added) -->
 <link rel="canonical" href="https://premium-moving.github.io/">
 <meta property="og:url" content="https://premium-moving.github.io/">
@@ -61,7 +61,7 @@
 </script>
 </head>
 <body>
-<div class="curtain" aria-hidden="true"><span class="curtain__bg"></span><span class="curtain__ink"><svg viewBox="-5 -15 730 180"><text x="360" y="110" text-anchor="middle" direction="rtl"><tspan>פ</tspan><tspan>ר</tspan><tspan>י</tspan><tspan>מ</tspan><tspan>י</tspan><tspan>ו</tspan><tspan>ם</tspan> <tspan>ה</tspan><tspan>ו</tspan><tspan>ב</tspan><tspan>ל</tspan><tspan>ו</tspan><tspan>ת</tspan></text></svg><small>PREMIUM MOVING</small></span></div>
+<div class="curtain" aria-hidden="true"><span class="curtain__film"><video class="curtain__vid" muted playsinline preload="auto" poster="assets/vid/intro-first.webp"></video></span><span class="curtain__bg"></span><button class="curtain__skip" type="button" tabindex="-1">דלגו</button><span class="curtain__ink"><svg viewBox="-5 -15 730 180"><text x="360" y="110" text-anchor="middle" direction="rtl"><tspan>פ</tspan><tspan>ר</tspan><tspan>י</tspan><tspan>מ</tspan><tspan>י</tspan><tspan>ו</tspan><tspan>ם</tspan> <tspan>ה</tspan><tspan>ו</tspan><tspan>ב</tspan><tspan>ל</tspan><tspan>ו</tspan><tspan>ת</tspan></text></svg><small>PREMIUM MOVING</small></span></div>
 <a class="skip" href="#quote">דלגו לטופס הצעת המחיר</a>
 
 <header class="top" id="top">
@@ -149,6 +149,12 @@
   <span>זמינים <span dir="ltr">7:00–22:00</span></span><i></i><span>אחריות מלאה על כל פריט</span><i></i><span>צוות של מילואימניקים וחיילים משוחררים</span><i></i><span>שקיפות מלאה במחיר</span><i></i><span>המרכז · השרון · גוש דן</span><i></i><span>בית זה איפה שהלב. את כל השאר אנחנו מביאים</span><i></i>
 </div></div>
 
+<!-- PACK: the scroll packs a box: things fly in, the flaps close, tape, stamp (drawn by js/main.js) -->
+<div class="pack" aria-hidden="true"></div>
+
+<!-- ENTRY: a key turns in the door of the new home, it swings open, and the light that pours out becomes the next section (js/main.js) -->
+<div class="entry" aria-hidden="true"></div>
+
 <!-- PROMISE -->
 <section class="promise" id="promise" aria-labelledby="promise-title">
   <p class="eyebrow">למה פרימיום הובלות</p>
@@ -223,6 +229,9 @@
   </div>
 </section>
 
+<!-- FLAPS: the screen is a taped box lid; the tape peels and the flaps open onto the services (drawn by js/main.js) -->
+<div class="flaps" aria-hidden="true"></div>
+
 <!-- SERVICES: full-width image cards -->
 <section class="services" id="services" aria-labelledby="services-title">
   <p class="eyebrow">השירותים שלנו</p>
@@ -290,6 +299,9 @@
     <p class="slogan__big" data-lit aria-hidden="true">לא מעבירים קרטונים.<br><span class="gold">מעבירים בית.</span></p>
   </div>
 </section>
+
+<!-- CRANE: a drawn crane carries a box over, drops it, and the quote opens out of the box (drawn by js/main.js) -->
+<div class="crane" aria-hidden="true"></div>
 
 <!-- QUOTE: stations with a preview before sending -->
 <section class="quote" id="quote" aria-labelledby="quote-title">

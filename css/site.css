@@ -1384,3 +1384,99 @@ body{background-image:url("../assets/img/blueprint-grid.png");background-size:24
 
 /* PLAN v2: with JS the 3D model builds itself from empty; the flat drawing shows only if 3D fails */
 .intro-on .sheet__stage:not(.no-3d) .sheet__fallback,.no-intro .sheet__stage:not(.no-3d) .sheet__fallback{display:none}
+
+/* CRANE (r49): a drawn crane carries a box over, drops it, and the quote opens out of the box */
+:root{--craneT:30svh}
+@media (max-width:760px){:root{--craneT:41svh}}
+.crane{display:none}
+.crane + .quote{margin-top:0}
+.crane--on{display:block;position:relative;height:calc(300svh - var(--craneT));pointer-events:none}
+.crane__stage{position:sticky;top:0;height:100svh;overflow:hidden}
+.crane__svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.crane__sheet{position:absolute;inset:0;visibility:hidden;clip-path:inset(100% 50% 0 50%);
+  background:radial-gradient(900px 500px at 85% var(--craneT),rgb(200 169 106 / .14),transparent 60%),var(--navy)}
+.crane--on + .quote{margin-top:calc(var(--craneT) - 100svh);z-index:2}
+.crane__sheet{background:radial-gradient(900px 500px at 85% var(--qt,var(--craneT)),rgb(200 169 106 / .14),transparent 60%),var(--navy)}
+
+/* PACK (r50): the scroll packs a box: things fly in, the flaps close, a tape gun seals it, a stamp lands */
+.pack{display:none}
+.pack--on{display:block;position:relative;height:210svh;pointer-events:none}
+.pack__stage{position:sticky;top:0;height:100svh;overflow:hidden}
+.pack__svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* FLAPS (r50): the screen is a taped box lid; the tape peels off and the two flaps swing open onto the services */
+.flaps{display:none}
+.flaps + .services{margin-top:0}
+.flaps--on{display:block;position:relative;height:200svh;pointer-events:none;z-index:3}
+.flaps--on + .services{margin-top:-100svh;position:relative;z-index:1}
+.flaps__stage{position:sticky;top:0;height:100svh;overflow:hidden;perspective:1300px;perspective-origin:50% 45%}
+.flaps__wall{position:absolute;inset:0;opacity:0;
+  box-shadow:inset 0 0 0 clamp(14px,3vw,44px) #a9733f,inset 0 0 0 calc(clamp(14px,3vw,44px) + 2px) #8a5a2b,inset 0 0 90px 50px rgb(60 35 12 / .45)}
+.flaps__lid{position:absolute;top:0;bottom:0;width:50.2%;transform-style:preserve-3d;will-change:transform}
+.flaps__lid--l{left:0;transform-origin:0 50%}
+.flaps__lid--r{right:0;transform-origin:100% 50%}
+.flaps__face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;
+  background:repeating-linear-gradient(90deg,rgb(90 55 20 / .05) 0 2px,transparent 2px 10px),linear-gradient(165deg,#dcae77,#c8925a 70%,#bd8650)}
+.flaps__face--in{transform:rotateY(180deg);background:repeating-linear-gradient(90deg,rgb(60 35 12 / .07) 0 2px,transparent 2px 10px),linear-gradient(165deg,#b98249,#9e6a37)}
+.flaps__face::after{content:"";position:absolute;inset:0;background:#2a1606;opacity:var(--shade,0)}
+.flaps__lid--l .flaps__face--out{box-shadow:inset -2px 0 0 rgb(90 55 20 / .5)}
+.flaps__lid--r .flaps__face--out{box-shadow:inset 2px 0 0 rgb(90 55 20 / .5)}
+.flaps__print{position:absolute;color:#2b1a0b;opacity:.78;font-family:"Frank Ruhl Libre",serif;text-align:center;line-height:1}
+.flaps__brand{inset-block-start:30%;inset-inline:0;font-weight:800;font-size:clamp(1.8rem,5.4vw,4.6rem)}
+.flaps__brand small{display:block;margin-top:.5em;font:700 .26em/1 "Frank Ruhl Libre",serif;letter-spacing:.5em;color:#6b4318}
+.flaps__up{inset-block-start:24%;inset-inline:0;font:700 clamp(.9rem,1.5vw,1.2rem)/1.3 var(--body);letter-spacing:.08em}
+.flaps__up svg{display:block;margin:0 auto 14px;width:clamp(70px,9vw,120px);height:auto}
+.flaps__fragile{inset-block-start:62%;inset-inline:0;margin:auto;width:max-content;padding:.45em .9em;border:3px solid currentColor;border-radius:6px;
+  font:800 clamp(1.1rem,2.6vw,2rem)/1 var(--body);transform:rotate(-6deg)}
+.flaps__seam{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:rgb(70 40 14 / .55)}
+.flaps__tape{position:absolute;top:0;bottom:0;left:50%;width:clamp(64px,8vw,116px);transform:translateX(-50%);
+  clip-path:inset(var(--peel,0%) 0 0 0);
+  background:linear-gradient(90deg,rgb(255 255 255 / .0),rgb(255 255 255 / .28) 30%,rgb(255 255 255 / 0) 55%),rgb(232 214 170 / .93);
+  box-shadow:0 0 0 1px rgb(150 110 50 / .25);display:flex;justify-content:center;overflow:hidden}
+.flaps__tape span{writing-mode:vertical-rl;font:700 clamp(.8rem,1.3vw,1rem)/1 "Frank Ruhl Libre",serif;letter-spacing:.35em;color:#8a6a33;white-space:nowrap;padding-top:20px}
+.flaps__curl{position:absolute;left:50%;width:clamp(64px,8vw,116px);height:clamp(30px,3.4vw,46px);margin-top:calc(clamp(30px,3.4vw,46px) / -2);
+  border-radius:999px;background:linear-gradient(180deg,#f3e6c4,#d9c08a 45%,#b89a5e 80%,#e9d8ae);box-shadow:0 10px 18px -6px rgb(40 20 5 / .45)}
+/* CRANE r51: the realistic clip fills the stage */
+.crane__vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#d9d2c4}
+/* r51: realistic scroll clips for the pack, flaps and crane scenes */
+.scene__vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#d9d2c4}
+.flaps__stage{perspective:none}
+.pack__ink{position:absolute;opacity:0;color:#1b2a4a;text-align:center;line-height:1;
+  padding:.5em .8em .45em;border:.14em double currentColor;border-radius:.3em;mix-blend-mode:multiply;font-family:"Frank Ruhl Libre",serif;white-space:nowrap;
+  text-shadow:0 0 .04em currentColor}
+.pack__ink b{display:block;font-weight:800;font-size:1.6em}
+.pack__ink small{display:block;margin-top:.35em;font:700 .5em/1 "Frank Ruhl Libre",serif;letter-spacing:.45em}
+
+/* ===== INTRO r52: the house in a box. A real room pulls back into a miniature inside a moving box, then the name writes and flies into the logo ===== */
+.curtain__film{position:absolute;inset:0;overflow:hidden;background:#2a2118;will-change:transform,opacity}
+.curtain__vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.intro-film .curtain__bg{opacity:0;background:radial-gradient(60% 48% at 50% 50%,rgba(11,24,46,.78),rgba(11,24,46,.35) 75%)}
+.intro-film.ink-go .curtain__bg{opacity:1;transition:opacity .7s ease}
+.intro-film .curtain__ink text{fill:var(--ivory);paint-order:stroke}
+.intro-film .curtain__ink{filter:drop-shadow(0 6px 24px rgba(0,0,0,.45))}
+.curtain__skip{position:absolute;inset-block-end:clamp(16px,4vh,36px);inset-inline-start:clamp(16px,4vw,40px);pointer-events:auto;cursor:pointer;
+  font:600 .85rem/1 var(--body);letter-spacing:.08em;color:var(--ivory);background:rgba(11,24,46,.45);border:1px solid rgba(255,255,255,.28);
+  border-radius:999px;padding:.7em 1.2em;backdrop-filter:blur(6px);opacity:0;transition:opacity .4s ease}
+.intro-film .curtain__skip{opacity:1;transition-delay:.6s}
+.intro-film.ink-go .curtain__skip{opacity:0;transition-delay:0s;pointer-events:none}
+.curtain:not(.has-film) .curtain__film,.curtain:not(.has-film) .curtain__skip{display:none}
+
+/* ===== DOOR (r53): key, door, light; the light becomes the promise section ===== */
+.entry{display:none}
+.entry--on{display:block;position:relative;height:230svh;pointer-events:none;z-index:3}
+.entry--on + .promise{margin-top:-100svh;position:relative;z-index:1}
+.entry__stage{position:sticky;top:0;height:100svh;overflow:hidden}
+.entry__light{position:absolute;inset:0;opacity:0;--r:0%;
+  background:radial-gradient(circle at 46% 34%,var(--lit,#faf8f3) calc(var(--r) * .3),color-mix(in srgb,var(--lit,#faf8f3) 55%,transparent) calc(var(--r) * .62),color-mix(in srgb,#ffe3a6 25%,transparent) calc(var(--r) * .85),transparent var(--r))}
+
+/* ===== FLAPS r54: a page springs up out of the empty box and becomes the services section ===== */
+.flaps--on{height:250svh}
+.flaps__page{position:absolute;inset:0;visibility:hidden;transform-origin:50% 50%;will-change:transform;
+  background:linear-gradient(180deg,rgb(255 255 255 / .55),transparent 18%),var(--lit,#faf8f3);border-radius:var(--rad,18px);
+  box-shadow:0 2px 0 rgb(255 255 255 / .7) inset,0 40px 80px -20px rgb(40 24 8 / .55),0 12px 24px -8px rgb(40 24 8 / .35)}
+.flaps__page::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#2a1606;opacity:var(--dark,0)}
+.flaps__page{display:grid;place-items:center;overflow:hidden}
+.flaps__copy{display:grid;justify-items:center;gap:.9rem;text-align:center;padding:0 6vw;will-change:transform,opacity;opacity:0}
+.flaps__copy small{font:600 .95rem/1 var(--body);letter-spacing:.14em;color:var(--gold,#b08a3e)}
+.flaps__copy b{font:700 clamp(1.8rem,4.2vw,3.6rem)/1.15 var(--serif,"Frank Ruhl Libre",serif);color:var(--navy,#0b1a33);text-wrap:balance;max-width:18ch}
+.flaps__copy::after{content:"";width:72px;height:1px;background:var(--gold,#b08a3e)}
