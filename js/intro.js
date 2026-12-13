@@ -44,7 +44,7 @@
   if (vid && !slow) {
     let started = false, gaveUp = false;
     cur.classList.add('has-film');
-    vid.src = 'assets/vid/intro-hq6' + (matchMedia('(max-width: 760px)').matches ? '-960' : '') + '.mp4';
+    vid.src = 'assets/vid/intro-hq6.mp4';   // r57: full quality on phones too
     const giveUp = () => { if (started || gaveUp) return; gaveUp = true; cur.classList.remove('has-film'); startInk(); };
     const wait = setTimeout(giveUp, 2600);
     vid.addEventListener('playing', () => { if (started || gaveUp) return; started = true; clearTimeout(wait); d.classList.add('intro-film');

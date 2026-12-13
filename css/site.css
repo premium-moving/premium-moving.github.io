@@ -1480,3 +1480,10 @@ body{background-image:url("../assets/img/blueprint-grid.png");background-size:24
 .flaps__copy small{font:600 .95rem/1 var(--body);letter-spacing:.14em;color:var(--gold,#b08a3e)}
 .flaps__copy b{font:700 clamp(1.8rem,4.2vw,3.6rem)/1.15 var(--serif,"Frank Ruhl Libre",serif);color:var(--navy,#0b1a33);text-wrap:balance;max-width:18ch}
 .flaps__copy::after{content:"";width:72px;height:1px;background:var(--gold,#b08a3e)}
+
+/* r57: phones — the box clips sit in a wide band (the whole action shows), feathered into a soft blur of their own scene */
+@media (max-width:760px){
+  .scene--band > div::before{content:"";position:absolute;inset:-48px;background:var(--poster) center/cover no-repeat;filter:blur(26px) brightness(.7) saturate(1.1)}
+  .scene--band .scene__vid{inset:auto 0;top:calc(50% - 27svh);height:54svh;
+    -webkit-mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent)}
+}
