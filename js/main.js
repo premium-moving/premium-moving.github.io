@@ -781,7 +781,8 @@ const sc = { clamp: v => Math.min(1, Math.max(0, v)), lerp: (a, b, t) => a + (b 
 function prime(vid) { vid.muted = true; const p = vid.play(); if (p) p.then(() => vid.pause()).catch(() => {}); }
 
 /* r58: on a phone the clips download one at a time, in page order, so the next one is ready instead of all crawling */
-const clipQ = []; let clipBusy = false;
+const clipQ = []; let clipBusy = true;   // r58b: nothing competes with the opening film; the queue opens when it ends
+introOver.then(() => { clipBusy = false; pumpClips(); });
 function fetchClip(vid, src) {
   if (vid.dataset.q) return; vid.dataset.q = 1;
   const go = () => { vid.src = src; vid.preload = 'auto'; vid.load(); prime(vid); };

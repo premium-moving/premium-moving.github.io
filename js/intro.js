@@ -45,8 +45,12 @@
     let started = false, gaveUp = false;
     cur.classList.add('has-film');
     vid.src = matchMedia('(max-width: 760px)').matches ? 'assets/vid/intro-m6.mp4' : 'assets/vid/intro-hq6.mp4';   // r58: a light sharp file on phones
-    const giveUp = () => { if (started || gaveUp) return; gaveUp = true; cur.classList.remove('has-film'); startInk(); };
-    const wait = setTimeout(giveUp, 2600);
+    const t0 = performance.now();
+    // r58b: a film that is still arriving gets until 9 s; one that never began loading is dropped at 5 s
+    const giveUp = () => { if (started || gaveUp) return;
+      if (vid.readyState >= 1 && vid.networkState === 2 && performance.now() - t0 < 9000) { setTimeout(giveUp, 400); return; }
+      gaveUp = true; cur.classList.remove('has-film'); startInk(); };
+    const wait = setTimeout(giveUp, 5000);   // r58b: room for a phone on mobile data
     vid.addEventListener('playing', () => { if (started || gaveUp) return; started = true; clearTimeout(wait); d.classList.add('intro-film');
       setTimeout(startInk, 9000); }, { once: true });
     vid.addEventListener('timeupdate', () => { if (started && vid.duration && vid.currentTime > vid.duration - 1.1) startInk(); });
@@ -61,5 +65,5 @@
     addEventListener('wheel', skip, { once: true, passive: true });
     addEventListener('touchmove', skip, { once: true, passive: true });
   } else startInk();
-  setTimeout(finish, 15000);                              // never leave the page covered
+  setTimeout(finish, 19000);                              // never leave the page covered (r58b: a late film still ends)
 })();
