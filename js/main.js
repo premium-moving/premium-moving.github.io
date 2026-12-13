@@ -637,7 +637,7 @@ requestAnimationFrame(loop);
     // the scroll starts the clip from its first frame; it loads only as it nears the screen
     vid.poster = 'assets/vid/lift2-first.webp';
     const small = matchMedia('(max-width: 760px)').matches;
-    const load = () => { if (vid.getAttribute('src')) return; vid.src = small ? vid.dataset.srcM : vid.dataset.src; vid.preload = 'auto'; vid.load(); prime(vid); };
+    const load = () => { if (vid.getAttribute('src')) return; fetchClip(vid, small ? vid.dataset.srcM : vid.dataset.src); };
     new IntersectionObserver((es, io) => { if (!es[0].isIntersecting) return; io.disconnect(); load(); }, { rootMargin: '2600px 0px' }).observe(vid);
     // on a computer, fetch it while the page is idle, so starting it never stalls the scroll
     if (!small) introOver.then(() => setTimeout(() => idle(load), 2600));
@@ -685,7 +685,7 @@ function capStep(cap, p) {
   tb.classList.add('tb--scrub');
   vid.poster = 'assets/vid/doors-first.webp';
   const small = matchMedia('(max-width: 760px)').matches;
-  const load = () => { if (vid.getAttribute('src')) return; vid.src = small ? vid.dataset.srcM : vid.dataset.src; vid.preload = 'auto'; vid.load(); prime(vid); };
+  const load = () => { if (vid.getAttribute('src')) return; fetchClip(vid, small ? vid.dataset.srcM : vid.dataset.src); };
   new IntersectionObserver((es, io) => { if (!es[0].isIntersecting) return; io.disconnect(); load(); }, { rootMargin: '2600px 0px' }).observe(tb);
   if (!small) introOver.then(() => setTimeout(() => idle(load), 1800));
   const o = { t: 0 };
@@ -780,6 +780,23 @@ const sc = { clamp: v => Math.min(1, Math.max(0, v)), lerp: (a, b, t) => a + (b 
    A muted play-and-pause makes it load; seeking from metadata on keeps it moving even where play is refused. */
 function prime(vid) { vid.muted = true; const p = vid.play(); if (p) p.then(() => vid.pause()).catch(() => {}); }
 
+/* r58: on a phone the clips download one at a time, in page order, so the next one is ready instead of all crawling */
+const clipQ = []; let clipBusy = false;
+function fetchClip(vid, src) {
+  if (vid.dataset.q) return; vid.dataset.q = 1;
+  const go = () => { vid.src = src; vid.preload = 'auto'; vid.load(); prime(vid); };
+  if (!matchMedia('(max-width: 760px)').matches) return go();
+  clipQ.push([vid, go]); pumpClips();
+}
+function pumpClips() {
+  if (clipBusy || !clipQ.length) return;
+  clipQ.sort((a, b) => a[0].getBoundingClientRect().top - b[0].getBoundingClientRect().top);
+  const [vid, go] = clipQ.shift(); clipBusy = true; let done = false;
+  const next = () => { if (done) return; done = true; clipBusy = false; pumpClips(); };
+  vid.addEventListener('canplaythrough', next, { once: true }); vid.addEventListener('error', next, { once: true });
+  setTimeout(next, 5000); go();
+}
+
 function playOnce(vid, maxStep = 0.009) {
   let want = 0, shown = 0;
   return p => {
@@ -801,7 +818,7 @@ function clipStage(host, name, extra = '', band = false) {
   if (band && small) { host.classList.add('scene--band'); stage.style.setProperty("--poster", `url("${new URL(`assets/vid/${name}-first.webp`, document.baseURI).href}")`); }
   new IntersectionObserver((es, io) => {
     if (!es[0].isIntersecting) return; io.disconnect();
-    vid.src = `assets/vid/${name}-hq6.mp4`;   /* r57: full quality on phones too */ vid.preload = 'auto'; vid.load(); prime(vid);
+    fetchClip(vid, `assets/vid/${name}-${small ? 'm6' : 'hq6'}.mp4`);   /* r58: a light sharp file on phones */
   }, { rootMargin: '2600px 0px' }).observe(host);
   const play = playOnce(vid);
   // where a point of the clip frame (fractions) lands on the stage, for object-fit:cover
@@ -914,7 +931,7 @@ function clipStage(host, name, extra = '', band = false) {
   host.innerHTML = `<div class="crane__stage"><video class="scene__vid" muted playsinline preload="none" poster="assets/vid/crane-first.webp"></video><div class="crane__sheet"></div></div>`;
   host.classList.add('crane--on');
   const stage = $('.crane__stage', host), vid = $('video', host), sheet = $('.crane__sheet', host), quoteEl = host.nextElementSibling;
-  const load = () => { if (vid.getAttribute('src')) return; vid.src = 'assets/vid/crane-hq6.mp4'; vid.preload = 'auto'; vid.load(); prime(vid); };
+  const load = () => { if (vid.getAttribute('src')) return; fetchClip(vid, `assets/vid/crane-${small ? 'm6' : 'hq6'}.mp4`); };
   new IntersectionObserver((es, io) => { if (!es[0].isIntersecting) return; io.disconnect(); load(); }, { rootMargin: '2600px 0px' }).observe(host);
   const BOX = { x0: 0.234, x1: 0.453, y0: 0.664, y1: 0.944 };   // where the box rests in the clip's last frame
   const AR = 1920 / 1080, POSX = small ? 0.34 : 0.5;              // on a phone the frame is cropped around the box
