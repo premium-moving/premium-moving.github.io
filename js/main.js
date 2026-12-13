@@ -637,7 +637,7 @@ requestAnimationFrame(loop);
     // the scroll starts the clip from its first frame; it loads only as it nears the screen
     vid.poster = 'assets/vid/lift2-first.webp';
     const small = matchMedia('(max-width: 760px)').matches;
-    const load = () => { if (vid.getAttribute('src')) return; vid.src = small ? vid.dataset.srcM : vid.dataset.src; vid.preload = 'auto'; vid.load(); };
+    const load = () => { if (vid.getAttribute('src')) return; vid.src = small ? vid.dataset.srcM : vid.dataset.src; vid.preload = 'auto'; vid.load(); prime(vid); };
     new IntersectionObserver((es, io) => { if (!es[0].isIntersecting) return; io.disconnect(); load(); }, { rootMargin: '2600px 0px' }).observe(vid);
     // on a computer, fetch it while the page is idle, so starting it never stalls the scroll
     if (!small) introOver.then(() => setTimeout(() => idle(load), 2600));
@@ -657,7 +657,7 @@ requestAnimationFrame(loop);
     lift.classList.add('lift--scrub');
     const stickTop = () => parseFloat(getComputedStyle(frame).top) || 0;
     ST.create({ trigger: lift, start: () => 'top ' + stickTop() + 'px', end: () => 'bottom ' + (stickTop() + frame.offsetHeight) + 'px', invalidateOnRefresh: true,
-      onUpdate: st => { if (st.progress <= peak || vid.readyState < 2) return; peak = st.progress;   // r56/57: plays once, only once it can be seen
+      onUpdate: st => { if (st.progress <= peak || vid.readyState < 1) return; peak = st.progress;   // r56/57: plays once, only once it can be seen
         capStep(cap, peak); G.to(o, { t: peak, duration: 0.45, ease: 'power2.out', overwrite: true, onUpdate: seek }); } });
   }
   if (door) ST.create({ trigger: door.parentNode, start: 'top 92%', end: 'top 28%',
@@ -685,7 +685,7 @@ function capStep(cap, p) {
   tb.classList.add('tb--scrub');
   vid.poster = 'assets/vid/doors-first.webp';
   const small = matchMedia('(max-width: 760px)').matches;
-  const load = () => { if (vid.getAttribute('src')) return; vid.src = small ? vid.dataset.srcM : vid.dataset.src; vid.preload = 'auto'; vid.load(); };
+  const load = () => { if (vid.getAttribute('src')) return; vid.src = small ? vid.dataset.srcM : vid.dataset.src; vid.preload = 'auto'; vid.load(); prime(vid); };
   new IntersectionObserver((es, io) => { if (!es[0].isIntersecting) return; io.disconnect(); load(); }, { rootMargin: '2600px 0px' }).observe(tb);
   if (!small) introOver.then(() => setTimeout(() => idle(load), 1800));
   const o = { t: 0 };
@@ -698,7 +698,7 @@ function capStep(cap, p) {
   const cap = $('.tb .vcap'); capStep(cap, 0);
   let peak = 0;
   ST.create({ trigger: tb, start: 'top top', end: 'bottom bottom',
-    onUpdate: st => { if (st.progress <= peak || vid.readyState < 2) return; peak = st.progress;   // r56/57: plays once, only once it can be seen
+    onUpdate: st => { if (st.progress <= peak || vid.readyState < 1) return; peak = st.progress;   // r56/57: plays once, only once it can be seen
       capStep(cap, peak); G.to(o, { t: peak, duration: 0.45, ease: 'power2.out', overwrite: true, onUpdate: seek }); } });
   ST.refresh();
 })();
@@ -776,11 +776,15 @@ const sc = { clamp: v => Math.min(1, Math.max(0, v)), lerp: (a, b, t) => a + (b 
 /* r57: a scroll clip that plays once and never cuts: the scroll sets how far it may go (only forward), and the clip
    runs there at a bounded speed, from the frame actually on screen, only once the file can show frames. So a late
    download or a fast scroll never skips the start or jumps, and only one seek is in flight at a time. Call it every frame. */
+/* r58: iPhone Safari ignores preload and fetches no frames until a clip plays or seeks, so the clips stood still.
+   A muted play-and-pause makes it load; seeking from metadata on keeps it moving even where play is refused. */
+function prime(vid) { vid.muted = true; const p = vid.play(); if (p) p.then(() => vid.pause()).catch(() => {}); }
+
 function playOnce(vid, maxStep = 0.009) {
   let want = 0, shown = 0;
   return p => {
     if (p > want) want = p;
-    if (vid.readyState < 2 || !vid.duration) return;
+    if (vid.readyState < 1 || !vid.duration) return;
     if (shown < want) shown = Math.min(want, shown + maxStep);
     const t = Math.min(vid.duration - 0.05, shown * vid.duration);
     if (!vid.seeking && Math.abs(vid.currentTime - t) > 0.02) vid.currentTime = t;
@@ -797,7 +801,7 @@ function clipStage(host, name, extra = '', band = false) {
   if (band && small) { host.classList.add('scene--band'); stage.style.setProperty("--poster", `url("${new URL(`assets/vid/${name}-first.webp`, document.baseURI).href}")`); }
   new IntersectionObserver((es, io) => {
     if (!es[0].isIntersecting) return; io.disconnect();
-    vid.src = `assets/vid/${name}-hq6.mp4`;   /* r57: full quality on phones too */ vid.preload = 'auto'; vid.load();
+    vid.src = `assets/vid/${name}-hq6.mp4`;   /* r57: full quality on phones too */ vid.preload = 'auto'; vid.load(); prime(vid);
   }, { rootMargin: '2600px 0px' }).observe(host);
   const play = playOnce(vid);
   // where a point of the clip frame (fractions) lands on the stage, for object-fit:cover
@@ -910,7 +914,7 @@ function clipStage(host, name, extra = '', band = false) {
   host.innerHTML = `<div class="crane__stage"><video class="scene__vid" muted playsinline preload="none" poster="assets/vid/crane-first.webp"></video><div class="crane__sheet"></div></div>`;
   host.classList.add('crane--on');
   const stage = $('.crane__stage', host), vid = $('video', host), sheet = $('.crane__sheet', host), quoteEl = host.nextElementSibling;
-  const load = () => { if (vid.getAttribute('src')) return; vid.src = 'assets/vid/crane-hq6.mp4'; vid.preload = 'auto'; vid.load(); };
+  const load = () => { if (vid.getAttribute('src')) return; vid.src = 'assets/vid/crane-hq6.mp4'; vid.preload = 'auto'; vid.load(); prime(vid); };
   new IntersectionObserver((es, io) => { if (!es[0].isIntersecting) return; io.disconnect(); load(); }, { rootMargin: '2600px 0px' }).observe(host);
   const BOX = { x0: 0.234, x1: 0.453, y0: 0.664, y1: 0.944 };   // where the box rests in the clip's last frame
   const AR = 1920 / 1080, POSX = small ? 0.34 : 0.5;              // on a phone the frame is cropped around the box
