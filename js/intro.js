@@ -44,7 +44,9 @@
   if (vid && !slow) {
     let started = false, gaveUp = false;
     cur.classList.add('has-film');
-    vid.src = matchMedia('(max-width: 760px)').matches ? 'assets/vid/intro-m6.mp4' : 'assets/vid/intro-hq6.mp4';   // r58: a light sharp file on phones
+    if (matchMedia('(max-width: 760px)').matches) vid.poster = 'assets/vid/intro-v-first.webp';
+    const c = navigator.connection, lite = !!c && (/3g/.test(c.effectiveType || '') || (c.downlink > 0 && c.downlink < 2.5));
+    vid.src = matchMedia('(max-width: 760px)').matches ? (lite ? 'assets/vid/intro-m6.mp4' : 'assets/vid/intro-v.mp4') : 'assets/vid/intro-hq6.mp4';   // r60: an upright full-quality film on phones
     const t0 = performance.now();
     // r58b: a film that is still arriving gets until 9 s; one that never began loading is dropped at 5 s
     const giveUp = () => { if (started || gaveUp) return;

@@ -1487,3 +1487,70 @@ body{background-image:url("../assets/img/blueprint-grid.png");background-size:24
   .scene--band .scene__vid{inset:auto 0;top:calc(50% - 27svh);height:54svh;
     -webkit-mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent)}
 }
+
+/* ===================== r59: premium layer — type, material & light, the full-service stage, fine details ===================== */
+/* type: more air, a gold rule that draws in front of every eyebrow, larger editorial heads */
+.promise,.services,.faq{padding-block:clamp(96px,11vw,168px)}
+.promise .h2,.services .h2{font-size:clamp(2.4rem,1.2rem + 3.8vw,4.6rem);max-width:16ch;line-height:1.04;letter-spacing:-.02em}
+.eyebrow{letter-spacing:.22em;font-size:.8rem}
+.eyebrow::before{content:"";width:42px;height:1px;background:linear-gradient(90deg,transparent,currentColor);transform-origin:right;transition:transform 1.2s var(--ease) .15s}
+.js-motion .eyebrow[data-reveal]:not(.is-in)::before{transform:scaleX(0)}
+.gold-i{color:var(--gold-d);font-style:italic}
+
+/* material: a whisper of film grain over everything (fixed, never repaints with the scroll) */
+.grain{position:fixed;inset:-50%;z-index:60;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media (prefers-reduced-motion:no-preference){.grain{animation:grain 1.2s steps(4) infinite}}
+@keyframes grain{25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-2%)}}
+
+/* buttons: a light sweep, and a gold version with a nested arrow island */
+.btn{position:relative;overflow:hidden;isolation:isolate}
+.btn::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 35%,rgb(255 255 255 / .28) 50%,transparent 65%);transform:translateX(120%);transition:transform .9s var(--ease)}
+.btn:hover::after{transform:translateX(-120%)}
+.btn--gold{--bg:linear-gradient(135deg,#e6d3a3,#c8a96a 55%,#a88a4f);background:var(--bg);color:var(--navy);border-radius:999px;padding:.55em .6em .55em 1.6em;gap:.9em;font-weight:700;box-shadow:0 18px 40px -18px rgb(200 169 106 / .75),inset 0 1px 0 rgb(255 255 255 / .5)}
+.btn--gold:hover{--bg:linear-gradient(135deg,#efe0b8,#d2b577 55%,#b0915a);box-shadow:0 22px 48px -18px rgb(200 169 106 / .9),inset 0 1px 0 rgb(255 255 255 / .5)}
+.btn__ic{width:2.3em;height:2.3em;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:var(--gold-l);transition:transform .5s var(--ease)}
+.btn__ic svg{width:1em;height:1em}
+.btn--gold:hover .btn__ic{transform:translateX(-4px) scale(1.06)}
+
+/* the full-service stage: deep navy, a soft gold light that follows the hand, glass cards in a double bezel */
+.serve{position:relative;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#13284b 0%,#0b1a33 55%,#070f1f 100%);color:var(--ivory);padding-block:clamp(104px,12vw,180px);isolation:isolate}
+.serve::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.35;background:linear-gradient(90deg,rgb(200 169 106 / .07) 1px,transparent 1px) 0 0/clamp(60px,8vw,120px) 100%}
+.serve__light{position:absolute;z-index:-1;width:min(70vw,820px);aspect-ratio:1;border-radius:50%;left:var(--mx,50%);top:var(--my,30%);translate:-50% -50%;
+  background:radial-gradient(closest-side,rgb(230 211 163 / .22),rgb(200 169 106 / .08) 45%,transparent 75%);filter:blur(10px);transition:left .9s var(--ease),top .9s var(--ease);pointer-events:none}
+.serve__in{max-width:var(--max);margin:0 auto;padding-inline:var(--pad)}
+.serve .eyebrow{color:var(--gold)}
+.serve .h2{color:var(--ivory);font-size:clamp(2.5rem,1.2rem + 4vw,4.9rem);line-height:1.04;letter-spacing:-.02em;max-width:14ch}
+.serve .h2 .gold{color:var(--gold-l);font-style:italic;font-weight:500}
+.serve__lede{margin-top:22px;max-width:42ch;color:rgb(250 248 243 / .72);font-size:clamp(1.05rem,1rem + .3vw,1.25rem)}
+.serve__grid{list-style:none;margin:clamp(48px,6vw,84px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,22px)}
+.scard{padding:6px;border-radius:28px;background:rgb(255 255 255 / .035);box-shadow:inset 0 0 0 1px rgb(230 211 163 / .14);transition:transform .7s var(--ease),box-shadow .7s var(--ease)}
+.scard__core{height:100%;border-radius:22px;padding:clamp(24px,2.4vw,36px);background:linear-gradient(160deg,rgb(255 255 255 / .07),rgb(255 255 255 / .015));box-shadow:inset 0 1px 0 rgb(255 255 255 / .09);position:relative;overflow:hidden}
+.scard__core::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,rgb(230 211 163 / .55),transparent);transform:scaleX(0);transition:transform .9s var(--ease)}
+.scard:hover{transform:translateY(-6px);box-shadow:inset 0 0 0 1px rgb(230 211 163 / .32),0 30px 60px -30px rgb(0 0 0 / .7)}
+.scard:hover .scard__core::after{transform:scaleX(1)}
+.scard__n{display:block;font:400 clamp(2.4rem,1.6rem + 1.6vw,3.4rem)/1 var(--serif);color:transparent;-webkit-text-stroke:1px rgb(230 211 163 / .6);margin-bottom:28px}
+.scard h3{font:500 clamp(1.3rem,1.1rem + .6vw,1.65rem)/1.2 var(--serif);color:var(--ivory);margin-bottom:10px}
+.scard p{margin:0;color:rgb(250 248 243 / .66);font-size:1rem;line-height:1.65}
+.serve__foot{margin-top:clamp(48px,6vw,80px);padding-top:clamp(28px,3vw,40px);border-top:1px solid rgb(230 211 163 / .16);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px}
+.serve__promise{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;color:var(--gold-l);font:500 clamp(1rem,.95rem + .25vw,1.15rem)/1.3 var(--serif)}
+.serve__promise i{width:5px;height:5px;transform:rotate(45deg);background:var(--gold);opacity:.7}
+@media (max-width:900px){.serve__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.serve__grid{grid-template-columns:1fr}.serve__foot{flex-direction:column;align-items:stretch}.serve__foot .btn{justify-content:space-between}}
+
+/* fine details: a gold reading line, a quiet cursor (mouse only), magnetic calls to action */
+.progress{position:fixed;inset:0 0 auto;height:2px;z-index:70;pointer-events:none;background:linear-gradient(270deg,#e6d3a3,#c8a96a 60%,#9c7f45);transform-origin:right;transform:scaleX(var(--p,0))}
+.cur,.cur-ring{position:fixed;left:0;top:0;z-index:80;pointer-events:none;border-radius:50%;translate:-50% -50%}
+.cur{width:6px;height:6px;background:var(--gold)}
+.cur-ring{width:38px;height:38px;border:1px solid rgb(200 169 106 / .7);transition:width .45s var(--ease),height .45s var(--ease),background-color .45s var(--ease),border-color .45s var(--ease)}
+.cur-ring.is-hot{width:64px;height:64px;background:rgb(200 169 106 / .12);border-color:rgb(200 169 106 / .35)}
+.cur,.cur-ring{opacity:0;transition-property:opacity,width,height,background-color,border-color}
+.has-cur .cur,.has-cur .cur-ring{opacity:1}
+.marquee{letter-spacing:.06em}
+.marquee__track > span{font-family:var(--serif)}
+.btn{transition:transform .25s var(--ease),box-shadow .25s var(--ease),background .2s,translate .6s var(--ease)}
+/* r60: phones get the truck-doors clip shot upright, so its frame stands tall */
+@media (max-width:760px){
+  .tb__frame,.tb--scrub .tb__frame{aspect-ratio:9/14;width:min(100%,calc((100vh - 200px) * 9 / 14))}
+  @supports (height:100svh){.tb__frame,.tb--scrub .tb__frame{width:min(100%,calc((100svh - 200px) * 9 / 14))}}
+}

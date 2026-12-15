@@ -299,8 +299,8 @@ form.addEventListener('submit', e => {
 /* ---------- quiet motion: reveal, parallax, the truck ---------- */
 if (!reduce) {
   document.documentElement.classList.add('js-motion');
-  const groups = ['.promise .eyebrow', '.promise .h2', '.promise__lede', '.pillars', '.how .h2', '.route', '.services .eyebrow', '.services .h2', '.svc-list', '.faq .eyebrow', '.faq__more', '.plates .h2', '.plates__swiper', '.quote__intro', '.qform', '.faq .h2', '.faq__list'];
-  const kids = { '.route': '.stop', '.svc-list': '.svc', '.pillars': '.pillar' };
+  const groups = ['.promise .eyebrow', '.promise .h2', '.promise__lede', '.pillars', '.how .h2', '.route', '.services .eyebrow', '.services .h2', '.svc-list', '.serve .eyebrow', '.serve .h2', '.serve__lede', '.serve__grid', '.serve__foot', '.how .eyebrow', '.faq .eyebrow', '.faq__more', '.plates .h2', '.plates__swiper', '.quote__intro', '.qform', '.faq .h2', '.faq__list'];
+  const kids = { '.route': '.stop', '.svc-list': '.svc', '.pillars': '.pillar', '.serve__grid': '.scard' };
   // stagger only what enters together; cards retire the reveal so their own hover transitions return
   const rio = new IntersectionObserver(es => {
     es.filter(e => e.isIntersecting).forEach((en, i) => { en.target.style.setProperty('--d', Math.min(i, 4)); en.target.classList.add('is-in'); });
@@ -314,7 +314,7 @@ if (!reduce) {
   groups.forEach(sel => {
     const box = $(sel); if (!box) return;
     const items = kids[sel] ? $$(kids[sel], box) : [box];
-    items.forEach((el, i) => { if (el.classList.contains('h2')) { const m = document.createElement('span'); m.className = 'mask'; m.append(...el.childNodes); el.append(m); } el.dataset.reveal = ''; if (el.matches('.pillar, .stop, .svc')) retire(el); rio.observe(el); again.observe(el); });
+    items.forEach((el, i) => { if (el.classList.contains('h2')) { const m = document.createElement('span'); m.className = 'mask'; m.append(...el.childNodes); el.append(m); } el.dataset.reveal = ''; if (el.matches('.pillar, .stop, .svc, .scard')) retire(el); rio.observe(el); again.observe(el); });
   });
   // photos wipe in from the right
   const wio = new IntersectionObserver(es => es.forEach(en => {
@@ -683,7 +683,7 @@ function capStep(cap, p) {
   if (reduce || !G || !ST) return;                     // the poster is the open truck
   G.registerPlugin(ST);
   tb.classList.add('tb--scrub');
-  vid.poster = 'assets/vid/doors-first.webp';
+  vid.poster = matchMedia('(max-width: 760px)').matches ? 'assets/vid/doors-v-first.webp' : 'assets/vid/doors-first.webp';
   const small = matchMedia('(max-width: 760px)').matches;
   const load = () => { if (vid.getAttribute('src')) return; fetchClip(vid, small ? vid.dataset.srcM : vid.dataset.src); };
   new IntersectionObserver((es, io) => { if (!es[0].isIntersecting) return; io.disconnect(); load(); }, { rootMargin: '2600px 0px' }).observe(tb);
@@ -783,7 +783,10 @@ function prime(vid) { vid.muted = true; const p = vid.play(); if (p) p.then(() =
 /* r58: on a phone the clips download one at a time, in page order, so the next one is ready instead of all crawling */
 const clipQ = []; let clipBusy = true;   // r58b: nothing competes with the opening film; the queue opens when it ends
 introOver.then(() => { clipBusy = false; pumpClips(); });
+/* r60: where the browser reports a slow line (Android/Chrome), phones take the light files instead of the full-quality upright ones */
+const LITE = (() => { const c = navigator.connection; return !!c && (c.saveData || /2g|3g/.test(c.effectiveType || '') || (c.downlink > 0 && c.downlink < 2.5)); })();
 function fetchClip(vid, src) {
+  if (LITE) src = src.replace(/-v.mp4$/, '-m6.mp4');
   if (vid.dataset.q) return; vid.dataset.q = 1;
   const go = () => { vid.src = src; vid.preload = 'auto'; vid.load(); prime(vid); };
   if (!matchMedia('(max-width: 760px)').matches) return go();
@@ -812,14 +815,15 @@ function playOnce(vid, maxStep = 0.009) {
 /* ---------- realistic scroll clips (r51): one sticky stage, one all-keyframe clip scrubbed by the scroll ---------- */
 function clipStage(host, name, extra = '', band = false) {
   const small = matchMedia('(max-width: 760px)').matches;
-  host.innerHTML = `<div class="${name}__stage"><video class="scene__vid" muted playsinline preload="none" poster="assets/vid/${name}-first.webp"></video>${extra}</div>`;
+  host.innerHTML = `<div class="${name}__stage"><video class="scene__vid" muted playsinline preload="none" poster="assets/vid/${name}${small ? '-v' : ''}-first.webp"></video>${extra}</div>`;
   host.classList.add(name + '--on');
+  if (small) host.classList.add('scene--tall');   // r60: phones get the same scene shot upright, in full quality
   const stage = host.firstElementChild, vid = $('video', host);
   // r57: on a phone a wide clip would show only a sliver of its action; a band shows the whole action, on a soft blur of the scene
-  if (band && small) { host.classList.add('scene--band'); stage.style.setProperty("--poster", `url("${new URL(`assets/vid/${name}-first.webp`, document.baseURI).href}")`); }
+  if (band && small && false) { host.classList.add('scene--band'); stage.style.setProperty("--poster", `url("${new URL(`assets/vid/${name}-first.webp`, document.baseURI).href}")`); }
   new IntersectionObserver((es, io) => {
     if (!es[0].isIntersecting) return; io.disconnect();
-    fetchClip(vid, `assets/vid/${name}-${small ? 'm6' : 'hq6'}.mp4`);   /* r58: a light sharp file on phones */
+    fetchClip(vid, `assets/vid/${name}-${small ? 'v' : 'hq6'}.mp4`);   /* r60: an upright full-quality clip on phones */
   }, { rootMargin: '2600px 0px' }).observe(host);
   const play = playOnce(vid);
   // where a point of the clip frame (fractions) lands on the stage, for object-fit:cover
@@ -839,10 +843,10 @@ function clipStage(host, name, extra = '', band = false) {
   const { clamp } = sc;
   const c = clipStage(host, 'pack', '<div class="pack__ink"><b>פרימיום הובלות</b><small>PREMIUM MOVING</small></div>', true);
   const ink = $('.pack__ink', host);
-  const POSX = 0.48, AR = 16 / 9;
+  const POSX = c.small ? 0.5 : 0.48, AR = c.small ? 9 / 16 : 16 / 9;
   c.vid.style.objectPosition = `${POSX * 100}% 50%`;
   const place = () => {
-    const p = c.at(0.487, 0.6, AR, POSX);
+    const p = c.small ? c.at(0.489, 0.58, AR, POSX) : c.at(0.487, 0.6, AR, POSX);   // r60: the box front in the upright clip
     ink.style.left = p.x + 'px'; ink.style.top = p.y + 'px'; ink.style.fontSize = (p.s * 0.026).toFixed(1) + 'px';
   };
   place(); addEventListener('resize', place);
@@ -867,7 +871,7 @@ function clipStage(host, name, extra = '', band = false) {
   const c = clipStage(host, 'flaps', '<div class="flaps__page"><div class="flaps__copy"><small></small><b></b></div></div>', true);
   // r54: once the box is open and empty, a page springs up out of it as a card with the services title,
   // overshoots, settles, then opens to the full screen and hands over to the real services section
-  const page = $('.flaps__page', c.stage), copy = $('.flaps__copy', c.stage), AR = 16 / 9;
+  const page = $('.flaps__page', c.stage), copy = $('.flaps__copy', c.stage), AR = c.small ? 9 / 16 : 16 / 9;
   const svc = host.nextElementSibling;
   $('small', copy).textContent = ($('.eyebrow', svc)?.textContent || '').trim();
   $('b', copy).textContent = ($('.h2', svc)?.textContent || '').trim();
@@ -882,7 +886,7 @@ function clipStage(host, name, extra = '', band = false) {
     const p = clamp((uh - 0.72) / 0.36), q = io(clamp((uh - 1.1) / 0.18));
     if (p <= 0) { page.style.visibility = 'hidden'; c.stage.style.opacity = '1'; return; }
     // the opening of the empty box in the last frame, in stage pixels
-    const a = c.at(0.30, 0.04, AR), b = c.at(0.68, 0.8, AR);
+    const a = c.small ? c.at(0.30, 0.21, AR) : c.at(0.30, 0.04, AR), b = c.small ? c.at(0.68, 0.51, AR) : c.at(0.68, 0.8, AR);   // r60: the opening in the upright clip
     const w0 = Math.max(20, b.x - a.x), h0 = Math.max(20, b.y - a.y);
     const e = back(p), r = clamp(p * 1.5);
     const cardW = Math.min(W * 0.84, 980), cardH = Math.min(H * 0.62, cardW * 0.62);   // the card it settles as
@@ -907,7 +911,7 @@ function clipStage(host, name, extra = '', band = false) {
   const { clamp, o3 } = sc;
   const c = clipStage(host, 'entry', '<div class="entry__light"></div>');
   const light = $('.entry__light', host);
-  if (c.small) c.vid.style.objectPosition = '60% 50%';      // phones: keep the key and the handle in frame
+  if (c.small) c.vid.style.objectPosition = '30% 50%';      // phones: keep the key and the handle in frame (r60: upright clip, the handle sits left of centre)
   const paint = () => { const bg = getComputedStyle(host.nextElementSibling || document.body).backgroundColor;
     light.style.setProperty('--lit', bg && bg !== 'rgba(0, 0, 0, 0)' ? bg : getComputedStyle(document.body).backgroundColor); };
   paint();
@@ -929,13 +933,13 @@ function clipStage(host, name, extra = '', band = false) {
   const { clamp, lerp, o3 } = sc;
   const io3 = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const small = matchMedia('(max-width: 760px)').matches;
-  host.innerHTML = `<div class="crane__stage"><video class="scene__vid" muted playsinline preload="none" poster="assets/vid/crane-first.webp"></video><div class="crane__sheet"></div></div>`;
+  host.innerHTML = `<div class="crane__stage"><video class="scene__vid" muted playsinline preload="none" poster="assets/vid/crane${small ? '-v' : ''}-first.webp"></video><div class="crane__sheet"></div></div>`;
   host.classList.add('crane--on');
   const stage = $('.crane__stage', host), vid = $('video', host), sheet = $('.crane__sheet', host), quoteEl = host.nextElementSibling;
-  const load = () => { if (vid.getAttribute('src')) return; fetchClip(vid, `assets/vid/crane-${small ? 'm6' : 'hq6'}.mp4`); };
+  const load = () => { if (vid.getAttribute('src')) return; fetchClip(vid, `assets/vid/crane-${small ? 'v' : 'hq6'}.mp4`); };
   new IntersectionObserver((es, io) => { if (!es[0].isIntersecting) return; io.disconnect(); load(); }, { rootMargin: '2600px 0px' }).observe(host);
-  const BOX = { x0: 0.234, x1: 0.453, y0: 0.664, y1: 0.944 };   // where the box rests in the clip's last frame
-  const AR = 1920 / 1080, POSX = small ? 0.34 : 0.5;              // on a phone the frame is cropped around the box
+  const BOX = small ? { x0: 0.252, x1: 0.472, y0: 0.52, y1: 0.615 } : { x0: 0.234, x1: 0.453, y0: 0.664, y1: 0.944 };   // where the box rests in the clip's last frame (r60: phones, the upright clip)
+  const AR = small ? 9 / 16 : 1920 / 1080, POSX = small ? 0.42 : 0.5;              // on a phone the frame is cropped around the box
   vid.style.objectPosition = `${POSX * 100}% 50%`;
   const measure = () => { craneT = Math.max(1, 3 * stage.offsetHeight - host.offsetHeight); };
   measure(); addEventListener('resize', measure);
@@ -960,3 +964,34 @@ function clipStage(host, name, extra = '', band = false) {
   }, 0.14, {});
 })();
 window.ScrollTrigger?.refresh();
+
+/* ---------- r59: fine details: reading line, film grain, the gold light of the service stage, cursor and magnetic buttons ---------- */
+(() => {
+  const d = document.documentElement, body = document.body;
+  const grain = document.createElement('div'); grain.className = 'grain'; grain.setAttribute('aria-hidden', 'true'); body.append(grain);
+  const bar = document.createElement('div'); bar.className = 'progress'; bar.setAttribute('aria-hidden', 'true'); body.append(bar);
+  let ticking = false;
+  const paint = () => { ticking = false; const max = d.scrollHeight - innerHeight; bar.style.setProperty('--p', max > 0 ? (scrollY / max).toFixed(4) : 0); };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(paint); } }, { passive: true }); paint();
+
+  const serve = document.querySelector('.serve');
+  if (serve && !reduce) serve.addEventListener('pointermove', e => { const r = serve.getBoundingClientRect();
+    serve.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); serve.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%'); });
+
+  if (reduce || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const dot = document.createElement('div'), ring = document.createElement('div');
+  dot.className = 'cur'; ring.className = 'cur-ring'; dot.setAttribute('aria-hidden', 'true'); ring.setAttribute('aria-hidden', 'true'); body.append(dot, ring);
+  let x = -100, y = -100, rx = -100, ry = -100, on = false;
+  addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; if (!on) { on = true; rx = x; ry = y; d.classList.add('has-cur'); }
+    ring.classList.toggle('is-hot', !!e.target.closest('a, button, label, summary, .scard')); }, { passive: true });
+  d.addEventListener('pointerleave', () => { on = false; d.classList.remove('has-cur'); });
+  const loop = () => { rx += (x - rx) * 0.18; ry += (y - ry) * 0.18;
+    dot.style.transform = 'translate(' + x + 'px,' + y + 'px)'; ring.style.transform = 'translate(' + rx + 'px,' + ry + 'px)'; requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+  // magnetic: the big calls to action lean toward the pointer
+  document.querySelectorAll('.btn--lg, .btn--sm, .btn--gold').forEach(b => {
+    b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect();
+      b.style.translate = ((e.clientX - r.left - r.width / 2) * 0.18).toFixed(1) + 'px ' + ((e.clientY - r.top - r.height / 2) * 0.3).toFixed(1) + 'px'; });
+    b.addEventListener('pointerleave', () => { b.style.translate = ''; });
+  });
+})();
