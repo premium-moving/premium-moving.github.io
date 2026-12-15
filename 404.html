@@ -77,7 +77,7 @@
     </a>
     <nav class="nav" aria-label="ניווט ראשי">
       <a href="#promise">למה פרימיום הובלות</a>
-      <a href="#how">איך זה עובד</a>
+      
       <a href="#services">דירות ומשרדים</a>
     </nav>
     <a class="top__phone" href="tel:0543931397"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg><span dir="ltr">054-393-1397</span></a>
@@ -184,51 +184,6 @@
   </div>
 </section>
 
-<!-- CORRIDOR: how it works, the dashed route goes solid as you scroll -->
-<section class="how" id="how" aria-labelledby="how-title">
-  <div class="corridor">
-    <video class="corridor__vid" src="assets/vid/mover-boxes.mp4" poster="assets/vid/mover-boxes-poster.webp" muted playsinline loop preload="none" aria-hidden="true"></video>
-    <span class="rdoor" aria-hidden="true"><b>פרימיום הובלות</b><i></i></span>
-  </div>
-  <div class="how__in">
-    <p class="eyebrow">איך זה עובד</p>
-    <h2 id="how-title" class="h2">מהדלת הישנה לדלת החדשה, בארבע תחנות.</h2>
-    <div class="road" aria-hidden="true">
-      <svg class="road__truck" viewBox="0 0 120 56"><rect x="38" y="4" width="78" height="36" rx="3" fill="#fff"/><rect x="42" y="31" width="70" height="2.4" fill="#c8a96a" opacity=".95"/><text x="77" y="20" text-anchor="middle" font-family="Frank Ruhl Libre,serif" font-weight="800" font-size="8.4" fill="#0b1a33">פרימיום הובלות</text><text x="77" y="28" text-anchor="middle" font-family="Frank Ruhl Libre,serif" font-weight="700" font-size="4.6" letter-spacing=".5" fill="#9c7f45">PREMIUM MOVING</text><path d="M38 14H18L7 27v13h31z" fill="#fff"/><path d="M34 17H20l-8 9h22z" fill="#9db9ef"/><rect x="5" y="39" width="112" height="5" rx="2" fill="#0b1f4d"/><g class="wheel" style="transform-origin:24px 46px"><circle cx="24" cy="46" r="8" fill="#0b1f4d"/><circle cx="24" cy="46" r="3.2" fill="#fff"/><path d="M24 39v4" stroke="#fff" stroke-width="1.6"/></g><g class="wheel" style="transform-origin:96px 46px"><circle cx="96" cy="46" r="8" fill="#0b1f4d"/><circle cx="96" cy="46" r="3.2" fill="#fff"/><path d="M96 39v4" stroke="#fff" stroke-width="1.6"/></g></svg>
-    </div>
-    <ol class="route" id="route">
-      <svg class="route__line" viewBox="0 0 1000 20" preserveAspectRatio="none" aria-hidden="true">
-        <path class="route__plan" d="M0 10H1000"/>
-      </svg>
-      <span class="route__bar" aria-hidden="true"></span>
-      <li class="stop">
-        <span class="stop__pin" aria-hidden="true"></span>
-        <div class="stop__img ph"><img src="assets/img/truck-cabover-720.webp" alt="משאית הובלה לבנה עם פס כחול" width="720" height="403" loading="eager" fetchpriority="low" decoding="async"></div>
-        <h3>תיאום</h3>
-        <p>שולחים פרטים בוואטסאפ. חוזרים אליכם עם הצעת מחיר ותאריך, ואם צריך, מגיעים לראות את הדירה.</p>
-      </li>
-      <li class="stop">
-        <span class="stop__pin" aria-hidden="true"></span>
-        <div class="stop__img ph"><img src="assets/img/packing-720.webp" alt="ידיים עוטפות צלחות בנייר לפני הכנסה לקרטון" width="720" height="542" loading="eager" fetchpriority="low" decoding="async"></div>
-        <h3>אריזה</h3>
-        <p>קרטונים, ניילון בועות ושמיכות הובלה. אורזים איתכם, או בשבילכם, חדר אחרי חדר עם תווית לכל קרטון.</p>
-      </li>
-      <li class="stop">
-        <span class="stop__pin" aria-hidden="true"></span>
-        <div class="stop__img ph"><img src="assets/img/truck-loaded-720.webp" alt="משאית פתוחה עם רמפה, טעונה בקרטונים ורהיטים עטופים" width="720" height="403" loading="eager" fetchpriority="low" decoding="async"></div>
-        <h3>הובלה</h3>
-        <p>פירוק רהיטים, עטיפה, העמסה מסודרת למשאית ונסיעה ישירה. בלי עצירות בדרך.</p>
-      </li>
-      <li class="stop">
-        <span class="stop__pin" aria-hidden="true"></span>
-        <div class="stop__img ph"><img src="assets/img/apartment-720.webp" alt="דירה חדשה ומוארת עם קרטונים שכבר נפרקו" width="720" height="403" loading="eager" fetchpriority="low" decoding="async"></div>
-        <h3>פריקה והרכבה</h3>
-        <p>כל קרטון נכנס לחדר שכתוב עליו. מרכיבים מיטות וארונות ולוקחים איתנו את הקרטונים הריקים.</p>
-      </li>
-    </ol>
-  </div>
-</section>
-
 <!-- FLAPS: the screen is a taped box lid; the tape peels and the flaps open onto the services (drawn by js/main.js) -->
 <div class="flaps" aria-hidden="true"></div>
 
@@ -243,12 +198,6 @@
         <span class="svc__no"><b>01</b> דירות</span>
         <h3>הובלת דירות</h3>
         <p class="svc__lede">הבית שלכם עובר בידיים של אנשים שמתייחסים אליו כמו לשלהם.</p>
-        <ul class="ticks">
-          <li>פירוק והרכבה של מיטות, ארונות ושולחנות</li>
-          <li>עטיפת ספות ומקררים בשמיכות הובלה</li>
-          <li>אריזת כלי מטבח ושבירים, לפי בקשה</li>
-          <li>אחסון לכמה ימים בין דירה לדירה</li>
-        </ul>
         <a class="svc__cta" href="#quote">הצעת מחיר לדירה<svg class="dir-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
       </div>
     </article>
@@ -258,12 +207,6 @@
         <span class="svc__no"><b>02</b> משרדים</span>
         <h3>הובלת משרדים</h3>
         <p class="svc__lede">יוצאים ביום חמישי, עובדים כרגיל ביום ראשון. כל עמדה חוזרת למקום.</p>
-        <ul class="ticks">
-          <li>עבודה בערב או בסוף שבוע, כדי שהמשרד לא יעמוד</li>
-          <li>ארגזי פלסטיק סגורים עם מספור לכל עמדה</li>
-          <li>עטיפת מסכים, מחשבים וכיסאות</li>
-          <li>פריסה מחדש לפי תוכנית המשרד החדש</li>
-        </ul>
         <a class="svc__cta" href="#quote">הצעת מחיר למשרד<svg class="dir-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
       </div>
     </article>
@@ -277,14 +220,6 @@
     <p class="eyebrow">השירות המלא</p>
     <h2 id="serve-title" class="h2">הכול כלול.<br><span class="gold">עד הקרטון האחרון.</span></h2>
     <p class="serve__lede">מהרגע שסוגרים ועד שהבית החדש מסודר, זה מה שמקבלים מאיתנו.</p>
-    <ul class="serve__grid">
-      <li class="scard"><div class="scard__core"><b class="scard__n">01</b><h3>עטיפה בשמיכות הובלה</h3><p>ספות, מקררים ורהיטים יוצאים עטופים, ונכנסים לבית החדש כמו שיצאו.</p></div></li>
-      <li class="scard"><div class="scard__core"><b class="scard__n">02</b><h3>אריזת שבירים</h3><p>כלי מטבח ושבירים נארזים בנייר ובניילון בועות, לפי בקשה.</p></div></li>
-      <li class="scard"><div class="scard__core"><b class="scard__n">03</b><h3>פירוק והרכבה</h3><p>מיטות, ארונות ושולחנות מתפרקים בדירה הישנה ומורכבים בחדשה.</p></div></li>
-      <li class="scard"><div class="scard__core"><b class="scard__n">04</b><h3>תווית לכל קרטון</h3><p>כל קרטון מסומן ונכנס ישר לחדר שכתוב עליו.</p></div></li>
-      <li class="scard"><div class="scard__core"><b class="scard__n">05</b><h3>אחסון בין דירות</h3><p>צריכים כמה ימים בין דירה לדירה? הרהיטים מחכים אצלנו.</p></div></li>
-      <li class="scard"><div class="scard__core"><b class="scard__n">06</b><h3>יוצאים בלי להשאיר בלגן</h3><p>בסוף היום לוקחים איתנו את הקרטונים הריקים.</p></div></li>
-    </ul>
     <div class="serve__foot">
       <p class="serve__promise"><span>מחיר סגור מראש</span><i aria-hidden="true"></i><span>אחריות מלאה על כל פריט</span><i aria-hidden="true"></i><span>זמינים <span dir="ltr">7:00–22:00</span></span></p>
       <a class="btn btn--lg btn--gold" href="#quote">לתאם הובלה<span class="btn__ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span></a>
@@ -455,7 +390,7 @@
       </ul></div>
       <div><h4>שעות פעילות</h4><ul><li><span dir="ltr">7:00–22:00</span></li><li>זמינים בטלפון ובוואטסאפ</li></ul></div>
       <div><h4>אזורי שירות</h4><ul><li>המרכז</li><li>השרון</li><li>גוש דן</li></ul></div>
-      <div><h4>באתר</h4><ul><li><a href="#promise">למה פרימיום הובלות</a></li><li><a href="#how">איך זה עובד</a></li><li><a href="#services">דירות ומשרדים</a></li></ul></div>
+      <div><h4>באתר</h4><ul><li><a href="#promise">למה פרימיום הובלות</a></li><li><a href="#services">דירות ומשרדים</a></li></ul></div>
     </div>
   </div>
   <div class="foot__mark" aria-hidden="true"><span class="foot__word">פרימיום הובלות</span><span class="foot__sub"><span lang="en" dir="ltr">PREMIUM MOVING</span></span></div>

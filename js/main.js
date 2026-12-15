@@ -175,9 +175,10 @@ const _sv = new WeakMap();
 function setVar(el, k, v) { let m = _sv.get(el); if (!m) _sv.set(el, m = {}); if (m[k] !== v) { m[k] = v; el.style.setProperty(k, v); } }
 function setTf(el, v) { let m = _sv.get(el); if (!m) _sv.set(el, m = {}); if (m.tf !== v) { m.tf = v; el.style.transform = v; } }
 const route = $('#route');
-const stops = $$('.stop', route);
+const stops = route ? $$('.stop', route) : [];
 const road = $('.road'), truck = $('.road__truck'), wheels = $$('.road .wheel');
 function routeProgress() {
+  if (!route) return null;   // r62: the how-it-works section was taken out
   const r = route.getBoundingClientRect();
   const vh = innerHeight;
   const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.35)));
@@ -200,7 +201,7 @@ const vio = new IntersectionObserver(es => es.forEach(en => {
   if (en.isIntersecting && !reduce) { if (v.preload === 'none') v.preload = 'auto'; v.play().catch(() => {}); }
   else v.pause();
 }), { threshold: 0, rootMargin: '240px 0px' });
-vio.observe($('.corridor__vid'));
+const cv = $('.corridor__vid'); if (cv) vio.observe(cv);
 // decode every photo ahead of time, one per idle slot, so none is decoded while it scrolls into view
 introOver.then(() => setTimeout(() => { const imgs = $$('img'); const next = () => { const im = imgs.shift(); if (!im) return; (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => idle(next)); }; idle(next); }, 900));
 introOver.then(() => setTimeout(() => idle(() => $$('.corridor__vid, #truck-vid').forEach(v => { if (v.preload === 'none') v.preload = 'metadata'; })), 1200));
