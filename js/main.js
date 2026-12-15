@@ -657,8 +657,8 @@ requestAnimationFrame(loop);
     lift.classList.add('lift--scrub');
     const stickTop = () => parseFloat(getComputedStyle(frame).top) || 0;
     ST.create({ trigger: lift, start: () => 'top ' + stickTop() + 'px', end: () => 'bottom ' + (stickTop() + frame.offsetHeight) + 'px', invalidateOnRefresh: true,
-      onUpdate: st => { if (st.progress <= peak || vid.readyState < 1) return; peak = st.progress;   // r56/57: plays once, only once it can be seen
-        capStep(cap, peak); G.to(o, { t: peak, duration: 0.45, ease: 'power2.out', overwrite: true, onUpdate: seek }); } });
+      onUpdate: st => { if (vid.readyState < 1 || Math.abs(st.progress - peak) < 0.002) return; const back = st.progress < peak; peak = st.progress;   // r61: follows the scroll both ways, rewinding faster
+        capStep(cap, peak); G.to(o, { t: peak, duration: back ? 0.18 : 0.45, ease: 'power2.out', overwrite: true, onUpdate: seek }); } });
   }
   if (door) ST.create({ trigger: door.parentNode, start: 'top 92%', end: 'top 28%',
     onUpdate: st => door.style.setProperty('--door', st.progress.toFixed(3)) });
@@ -698,8 +698,8 @@ function capStep(cap, p) {
   const cap = $('.tb .vcap'); capStep(cap, 0);
   let peak = 0;
   ST.create({ trigger: tb, start: 'top top', end: 'bottom bottom',
-    onUpdate: st => { if (st.progress <= peak || vid.readyState < 1) return; peak = st.progress;   // r56/57: plays once, only once it can be seen
-      capStep(cap, peak); G.to(o, { t: peak, duration: 0.45, ease: 'power2.out', overwrite: true, onUpdate: seek }); } });
+    onUpdate: st => { if (vid.readyState < 1 || Math.abs(st.progress - peak) < 0.002) return; const back = st.progress < peak; peak = st.progress;   // r61: follows the scroll both ways, rewinding faster
+      capStep(cap, peak); G.to(o, { t: peak, duration: back ? 0.18 : 0.45, ease: 'power2.out', overwrite: true, onUpdate: seek }); } });
   ST.refresh();
 })();
 
@@ -804,9 +804,10 @@ function pumpClips() {
 function playOnce(vid, maxStep = 0.009) {
   let want = 0, shown = 0;
   return p => {
-    if (p > want) want = p;
+    want = p;   // r61: scrolling back up rewinds the clip too, three times faster, so going back never drags
     if (vid.readyState < 1 || !vid.duration) return;
     if (shown < want) shown = Math.min(want, shown + maxStep);
+    else if (shown > want) shown = Math.max(want, shown - maxStep * 3);
     const t = Math.min(vid.duration - 0.05, shown * vid.duration);
     if (!vid.seeking && Math.abs(vid.currentTime - t) > 0.02) vid.currentTime = t;
   };
