@@ -44,7 +44,7 @@
   if (vid && !slow) {
     let started = false, gaveUp = false;
     cur.classList.add('has-film');
-        const c = navigator.connection, lite = !!c && (/3g/.test(c.effectiveType || '') || (c.downlink > 0 && c.downlink < 2.5));
+        const c = navigator.connection, lite = !!c && (c.saveData || /2g|3g/.test(c.effectiveType || '') || (c.downlink > 0 && c.downlink < 0.8));
     vid.src = matchMedia('(max-width: 760px)').matches ? (lite ? 'assets/vid/intro-m6.mp4' : 'assets/vid/intro-p.mp4')   /* r61: the upright reframe bent the box out of shape, phones keep the original film */ : 'assets/vid/intro-hq6.mp4';   // r60: an upright full-quality film on phones
     const t0 = performance.now();
     // r58b: a film that is still arriving gets until 9 s; one that never began loading is dropped at 5 s

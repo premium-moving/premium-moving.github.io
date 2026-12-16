@@ -785,7 +785,7 @@ function prime(vid) { vid.muted = true; const p = vid.play(); if (p) p.then(() =
 const clipQ = []; let clipBusy = true;   // r58b: nothing competes with the opening film; the queue opens when it ends
 introOver.then(() => { clipBusy = false; pumpClips(); });
 /* r60: where the browser reports a slow line (Android/Chrome), phones take the light files instead of the full-quality upright ones */
-const LITE = (() => { const c = navigator.connection; return !!c && (c.saveData || /2g|3g/.test(c.effectiveType || '') || (c.downlink > 0 && c.downlink < 2.5)); })();
+const LITE = (() => { const c = navigator.connection; return !!c && (c.saveData || /2g|3g/.test(c.effectiveType || '') || (c.downlink > 0 && c.downlink < 0.8)); })();
 function fetchClip(vid, src) {
   if (LITE) src = src.replace(/-v.mp4$/, '-m6.mp4');
   if (vid.dataset.q) return; vid.dataset.q = 1;

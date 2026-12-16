@@ -1554,3 +1554,7 @@ body{background-image:url("../assets/img/blueprint-grid.png");background-size:24
   .tb__frame,.tb--scrub .tb__frame{aspect-ratio:9/14;width:min(100%,calc((100vh - 200px) * 9 / 14))}
   @supports (height:100svh){.tb__frame,.tb--scrub .tb__frame{width:min(100%,calc((100svh - 200px) * 9 / 14))}}
 }
+
+/* r63: the hidden screen-reader list sat 1px past the right edge on phones and made the page pan sideways */
+.sr-only{inset-inline-start:0}
+html,body{overflow-x:clip}
