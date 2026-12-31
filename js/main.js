@@ -287,6 +287,7 @@ form.addEventListener('keydown', e => { if (e.key === 'Enter' && step < 4 && e.t
 form.addEventListener('submit', e => {
   e.preventDefault();
   if (!check(4)) return;
+  if (window.gtag) gtag('event', 'generate_lead', { method: 'quote_form' });
   const url = `https://wa.me/${WA}?text=${encodeURIComponent(text())}`;
   // the truck drives off as the message goes out
   const tv = $('#truck-vid'); const wrap = $('.quote__truck');
