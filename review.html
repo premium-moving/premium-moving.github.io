@@ -73,15 +73,19 @@
   var KEY = 'pm-review-list';
   var DAY = 86400000, WAIT = 3 * DAY;
 
+  // Emoji here are written as codes and kept to the older 3-byte ones: the newer ones arrive in WhatsApp as a broken diamond.
+  var SMILE = '\u263A\uFE0F', SPARK = '\u2728', STAR = '\u2B50', HEART = '\u2764\uFE0F';
   function msgFirst(name) {
-    return 'היי ' + name + ', כאן סער מפרימיום הובלות\n' +
-      'תודה שבחרתם בנו להובלה. אם הייתם מרוצים, ביקורת קצרה בגוגל תעזור לנו מאוד. לעסק קטן כמו שלנו כל ביקורת חשובה, וזה לוקח דקה:\n' +
-      LINK + '\nתודה רבה!';
+    return 'היי ' + name + ', כאן סער מפרימיום הובלות ' + SPARK + '\n' +
+      'היה לנו לכבוד לעשות איתכם את המעבר!\n' +
+      'נשמח מאוד אם תקדישו דקה ותספרו בגוגל איך היה ' + STAR + '\n' +
+      'המילים שלכם עוזרות למשפחה הבאה לבחור נכון, ונותנות לצוות שלנו המון כוח:\n' +
+      LINK + '\nתודה רבה, ובהצלחה במקום החדש! ' + HEART;
   }
   function msgRemind(name) {
-    return 'היי ' + name + ', סער מפרימיום הובלות.\n' +
+    return 'היי ' + name + ', סער מפרימיום הובלות ' + SMILE + '\n' +
       'רק מזכיר: אם יש לכם דקה, נשמח מאוד לביקורת קצרה בגוגל:\n' + LINK + '\n' +
-      'ואם משהו בהובלה לא היה כמו שצריך, אשמח לשמוע על זה ממכם ישירות. תודה!';
+      'ואם משהו בהובלה לא היה כמו שצריך, אשמח לשמוע על זה ממכם ישירות. תודה! ' + HEART;
   }
   // Israeli mobile only: 05X-XXXXXXX in any spelling -> 9725XXXXXXXX, or '' when it is not one
   function toIntl(raw) {
@@ -92,7 +96,7 @@
   }
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (x) { return []; } }
   function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (x) {} }
-  function openWa(phone, text) { window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(text), '_blank', 'noopener'); }
+  function openWa(phone, text) { window.open('https://api.whatsapp.com/send?phone=' + phone + '&text=' + encodeURIComponent(text), '_blank', 'noopener'); }
   function daysAgo(t) { var n = Math.floor((Date.now() - t) / DAY); return n < 1 ? 'היום' : n === 1 ? 'אתמול' : 'לפני ' + n + ' ימים'; }
 
   var list = document.getElementById('l'), none = document.getElementById('none'), err = document.getElementById('e');
